@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include <tkey/io.h>
 #include <tkey/proto.h>
 
@@ -175,5 +176,33 @@ int frame_write(uint8_t status, uint8_t id, enum frame_domain f_domain,
 
 	serial_write(&header, sizeof(header));
 	serial_write(buf, nbytes);
+	return 0;
+}
+
+// serialize_name_version fills buf with the name/version data
+// of a GET_NAMEVERSION response followed by zeroes up to
+// FRAME_NAME_VERSION_DATALEN bytes.
+//
+// buf must have a minimum length of FRAME_NAME_VERSION_DATALEN bytes.
+//
+// Returns zero on success, negative on error.
+int serialize_name_version(uint8_t *buf, const struct name_version *nv)
+{
+	uint8_t *p = buf;
+
+	if (buf == NULL || nv == NULL) {
+		return -1;
+	}
+
+	// Zero the whole payload, then fill in the name/version data.
+	memset(buf, 0, FRAME_NAME_VERSION_DATALEN);
+	memcpy(p, nv->app_name0, sizeof(nv->app_name0));
+	p += sizeof(nv->app_name0);
+	memcpy(p, nv->app_name1, sizeof(nv->app_name1));
+	p += sizeof(nv->app_name1);
+	memcpy(p, &nv->app_version, sizeof(nv->app_version));
+	p += sizeof(nv->app_version);
+	memcpy(p, &nv->platform_version, sizeof(nv->platform_version));
+
 	return 0;
 }

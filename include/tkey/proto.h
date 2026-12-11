@@ -7,6 +7,8 @@
 #ifndef TKEY_PROTO_H
 #define TKEY_PROTO_H
 
+#include <tkey/name_version.h>
+
 enum frame_domain {
 	DST_HW_IFPGA = 0x00,
 	DST_HW_AFPGA = 0x01,
